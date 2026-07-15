@@ -1,0 +1,18 @@
+{
+  "interval_seconds": 5,
+  "request_timeout_seconds": 20,
+  "database_path": "data/hotspot_radar.db",
+  "wallet_registry_path": ".secrets/wallets/registry.json",
+  "initial_quote_wei": 1000000000000,
+  "launch_tax_rate_bps": 200,
+  "priority_accounts": [],
+  "monitored_accounts": [],
+  "discovery_accounts": [],
+  "discovery_queries": [],
+  "rules": {
+    "freshness_seconds": 180,
+    "candidate_retention_hours": 24,
+    "variants_per_post": 1,
+    "variant_interval_seconds": 30
+  }
+}
