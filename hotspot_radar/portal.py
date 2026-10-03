@@ -65,8 +65,8 @@ class NewTokenV6Params:
     extension_data: bytes = b""
     dex_id: int = 0
     lp_fee_profile: int = 0
-    buy_tax_rate: int = 200
-    sell_tax_rate: int = 200
+    buy_tax_rate: int = 1_000
+    sell_tax_rate: int = 1_000
     tax_duration: int = 3_153_600_000
     anti_farmer_duration: int = 2_592_000
     market_bps: int = 10_000
@@ -87,10 +87,7 @@ class NewTokenV6Params:
             raise ValueError("name, symbol and metadata CID are required")
         if self.quote_amount < 0:
             raise ValueError("quote amount cannot be negative")
-        if (
-            self.market_bps + self.deflation_bps + self.dividend_bps + self.lp_bps
-            != 10_000
-        ):
+        if self.market_bps + self.deflation_bps + self.dividend_bps + self.lp_bps != 10_000:
             raise ValueError("tax distribution must total 10000 bps")
         return (
             self.name,
@@ -127,11 +124,7 @@ def encode_new_token_v6(params: NewTokenV6Params) -> bytes:
 
 
 def decode_new_token_v6(calldata: bytes | str) -> tuple[object, ...]:
-    raw = (
-        bytes.fromhex(calldata.removeprefix("0x"))
-        if isinstance(calldata, str)
-        else calldata
-    )
+    raw = bytes.fromhex(calldata.removeprefix("0x")) if isinstance(calldata, str) else calldata
     if raw[:4] != NEW_TOKEN_V6_SELECTOR:
         raise ValueError("calldata is not newTokenV6")
     return tuple(decode([NEW_TOKEN_V6_TUPLE], raw[4:])[0])
@@ -155,9 +148,7 @@ def predict_clone_address(
     deployer = bytes.fromhex(portal_address.removeprefix("0x"))
     if len(deployer) != 20:
         raise ValueError("portal address must be 20 bytes")
-    digest = keccak(
-        bytes([0xFF]) + deployer + salt + keccak(clone_init_code(implementation))
-    )
+    digest = keccak(bytes([0xFF]) + deployer + salt + keccak(clone_init_code(implementation)))
     return to_checksum_address("0x" + digest[-20:].hex())
 
 
@@ -170,9 +161,7 @@ def find_vanity_salt(
     max_attempts: int = 1_000_000,
 ) -> tuple[bytes, str, int]:
     normalized_suffix = suffix.lower().removeprefix("0x")
-    if len(normalized_suffix) != 4 or any(
-        value not in "0123456789abcdef" for value in normalized_suffix
-    ):
+    if len(normalized_suffix) != 4 or any(value not in "0123456789abcdef" for value in normalized_suffix):
         raise ValueError("vanity suffix must contain four hexadecimal characters")
     source = seed.encode("utf-8") if isinstance(seed, str) else seed
     salt = keccak(source if len(source) == 32 else hashlib.sha256(source).digest())
@@ -187,7 +176,7 @@ def find_vanity_salt(
     raise RuntimeError(f"no {normalized_suffix} salt found in {max_attempts} attempts")
 
 
-def build_launch_params(
+def reference_launch_params(
     *,
     name: str,
     symbol: str,
@@ -195,7 +184,7 @@ def build_launch_params(
     beneficiary: str,
     salt: bytes,
     quote_amount_wei: int = 1_000_000_000_000,
-    tax_rate_bps: int = 200,
+    tax_rate_bps: int = 1_000,
 ) -> NewTokenV6Params:
     return NewTokenV6Params(
         name=name[:64],

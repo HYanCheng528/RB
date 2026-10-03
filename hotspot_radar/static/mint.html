@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080c0a">
+    <title>Robinhood Chain 多项目 NFT Mint 控制台</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/mint.css">
+  </head>
+  <body class="mint-page">
+    <a class="mint-skip-link" href="#mint-main">跳到 Mint 控制台</a>
+
+    <header class="topbar mint-topbar">
+      <div class="identity mint-identity">
+        <div class="cap-sigil" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <p class="eyebrow">ROBINHOOD CHAIN / SEADROP / MULTI LAUNCH</p>
+          <h1>多项目 NFT Mint 控制台</h1>
+          <nav class="product-nav" aria-label="产品导航">
+            <a href="/">发币控制台</a>
+            <a href="/radar">发币雷达</a>
+            <a href="/sniper.html">极速狙击</a>
+            <a class="active" href="/mint" aria-current="page">NFT Mint</a>
+          </nav>
+        </div>
+      </div>
+      <div class="runtime-controls mint-runtime-controls">
+        <span id="connection" class="mint-connection" role="status" aria-live="polite">
+          <i aria-hidden="true"></i>正在读取 Mint 状态
+        </span>
+        <span id="wallet-inventory" class="chain-chip">WALLETS --</span>
+        <span class="chain-chip">CHAIN 4663</span>
+        <button id="refresh" class="mint-icon-button" type="button" title="立即刷新" aria-label="立即刷新 Mint 状态">↻</button>
+      </div>
+    </header>
+
+    <main id="mint-main" class="mint-main multi-mint-main">
+      <section class="launch-rail mint-panel" aria-labelledby="launch-rail-title">
+        <div class="launch-rail-heading">
+          <div>
+            <p class="mint-kicker">LAUNCH SEQUENCE / EXACT ON-CHAIN SECONDS</p>
+            <h2 id="launch-rail-title">四项目发射时间轨</h2>
+          </div>
+          <p id="beijing-now" class="beijing-now">北京时间同步中</p>
+        </div>
+        <ol id="project-timeline" class="project-timeline" aria-live="polite"></ol>
+      </section>
+
+      <aside class="precision-warning" role="note">
+        <strong>HOOD DOODS · 02:00:59</strong>
+        <span>链上 Public 开售比页面整分钟晚 59 秒；程序使用合约原始 epoch，不会在 02:00:00 提前打单。</span>
+      </aside>
+
+      <div class="mint-workspace portfolio-workspace">
+        <section class="portfolio-planner mint-panel" aria-labelledby="planner-title">
+          <div class="panel-heading portfolio-heading">
+            <div>
+              <p class="mint-kicker">01 / PROJECT PATCH BAY</p>
+              <h2 id="planner-title">项目、钱包与数量</h2>
+              <p>Hood 免费场默认全选全部受管发币钱包；其他项目按需展开选择。同一钱包可加入多个不同时间的项目。</p>
+            </div>
+            <div class="planner-safety">
+              <span>PUBLIC ONLY</span>
+              <small>无需 NFT / ERC-20 授权</small>
+            </div>
+          </div>
+
+          <div id="project-plans" class="project-plans" aria-live="polite"></div>
+
+          <section class="global-gas-controls" aria-labelledby="gas-title">
+            <div class="gas-heading">
+              <div>
+                <p class="mint-kicker">GLOBAL GAS ENVELOPE</p>
+                <h3 id="gas-title">全部项目共用的 Gas 设置</h3>
+              </div>
+              <p>开售前重新读取实时 Gas Price，再乘自适应倍数。</p>
+            </div>
+            <div class="gas-control-grid">
+              <div class="quantity-control gas-control">
+                <div>
+                  <label for="gas-limit">Gas Limit（单笔上限）</label>
+                  <small>默认 400,000；未使用的 Gas 不收费</small>
+                </div>
+                <div class="stepper gas-stepper">
+                  <button id="gas-limit-down" type="button" aria-label="Gas Limit 减少一万">−</button>
+                  <input id="gas-limit" type="number" min="200000" max="1000000" step="10000" value="400000" inputmode="numeric">
+                  <button id="gas-limit-up" type="button" aria-label="Gas Limit 增加一万">+</button>
+                </div>
+              </div>
+              <div class="quantity-control gas-control">
+                <div>
+                  <label for="gas-price-multiplier">Gas Price 自适应倍数</label>
+                  <small>默认 2×；保留实时自适应和手动倍数</small>
+                </div>
+                <div class="stepper">
+                  <button id="gas-price-down" type="button" aria-label="Gas Price 倍数减一">−</button>
+                  <input id="gas-price-multiplier" type="number" min="1" max="10" step="1" value="2" inputmode="numeric">
+                  <button id="gas-price-up" type="button" aria-label="Gas Price 倍数加一">+</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="preview-control">
+            <div>
+              <strong id="selection-summary">正在读取项目与钱包</strong>
+              <span id="plan-dirty-note">配置完成后执行一次组合预检</span>
+            </div>
+            <button id="preview" class="preview-button" type="button" disabled>预检全部已选项目</button>
+          </div>
+          <p id="preview-feedback" class="action-feedback" role="status" aria-live="polite">正在连接服务端。</p>
+        </section>
+
+        <aside class="command-rail mint-panel" aria-labelledby="command-title">
+          <div class="panel-heading compact-heading">
+            <div>
+              <p class="mint-kicker">02 / PORTFOLIO EXECUTION</p>
+              <h2 id="command-title">组合预算与 ARM</h2>
+            </div>
+            <span id="arm-state" class="arm-state state-idle">未 ARM</span>
+          </div>
+
+          <dl class="budget-readout">
+            <div>
+              <dt>已选项目</dt>
+              <dd id="budget-projects">0</dd>
+            </div>
+            <div>
+              <dt>钱包任务</dt>
+              <dd id="budget-wallets">0</dd>
+            </div>
+            <div>
+              <dt>总 Mint 数</dt>
+              <dd id="budget-quantity">0</dd>
+            </div>
+            <div class="budget-primary">
+              <dt>Mint 总价</dt>
+              <dd id="budget-total">0 ETH</dd>
+              <small>免费场仍需 Gas</small>
+            </div>
+            <div class="budget-wide">
+              <dt>预检资金覆盖</dt>
+              <dd id="budget-coverage">等待预检</dd>
+            </div>
+          </dl>
+
+          <div class="digest-block">
+            <div>
+              <span>PORTFOLIO PLAN DIGEST</span>
+              <button id="copy-digest" class="text-button" type="button" disabled>复制</button>
+            </div>
+            <code id="plan-digest">等待预检生成</code>
+            <p>任一项目、钱包、数量或 Gas 变化，旧 digest 立即失效。</p>
+          </div>
+
+          <div class="key-safety" role="note">
+            <span class="key-safety-mark" aria-hidden="true">KEY</span>
+            <p><strong>密钥不进浏览器。</strong>页面只提交受管钱包槽位；私钥仅在 T−5 秒由服务端短暂解锁签名。</p>
+          </div>
+
+          <form id="arm-form" class="arm-form" novalidate>
+            <label for="confirmation">
+              <span>输入组合 ARM 短语</span>
+              <small>精确输入 <code id="confirmation-hint">ARM NFTS</code></small>
+            </label>
+            <input id="confirmation" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ARM NFTS" disabled>
+            <div class="arm-actions">
+              <button id="arm" class="arm-button" type="submit" disabled>ARM 全部项目并等待</button>
+              <button id="disarm" class="disarm-button" type="button" disabled>立即 DISARM 全部</button>
+            </div>
+          </form>
+          <p id="arm-feedback" class="action-feedback" role="status" aria-live="polite">组合预检通过后才能 ARM。</p>
+        </aside>
+      </div>
+
+      <section class="execution-panel mint-panel" aria-labelledby="execution-title">
+        <div class="panel-heading execution-heading">
+          <div>
+            <p class="mint-kicker">03 / LIVE EXECUTION</p>
+            <h2 id="execution-title">四项目状态与交易</h2>
+          </div>
+          <div class="execution-state-block">
+            <span>当前状态</span>
+            <strong id="execution-state">读取中</strong>
+            <small id="execution-note">正在连接 Mint 服务</small>
+          </div>
+        </div>
+        <div class="execution-grid portfolio-execution-grid">
+          <div id="trigger-strip" class="trigger-strip" aria-label="项目触发时间"></div>
+          <div class="transaction-region">
+            <div class="transaction-head portfolio-transaction-head" aria-hidden="true">
+              <span>项目 / 钱包 / 数量</span>
+              <span>状态</span>
+              <span>交易哈希</span>
+              <span>时间</span>
+            </div>
+            <div id="transaction-list" class="transaction-list" aria-live="polite">
+              <p class="empty-transactions">还没有组合 Mint 交易。ARM 后会按各项目原始链上时间分别执行。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="mint-toast" class="mint-toast" role="status" aria-live="polite" hidden></div>
+    <script src="/mint.js"></script>
+  </body>
+</html>

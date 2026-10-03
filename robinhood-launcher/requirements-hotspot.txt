@@ -1,0 +1,17 @@
+# Persistent RPC calls and the Flap 8888 eth_subscribe log stream.
+websocket-client>=1.8,<2
+
+# Used by analyze_reference_creator_fees.py for Multicall3 ABI encoding.
+eth-abi>=5,<6
+
+# Encrypted JSON keyfiles and local EVM transaction signing.
+eth-account>=0.13,<1
+
+# Source-image normalization and deterministic visual variants.
+Pillow>=11,<13
+
+# Local high-confidence cat-object fallback for ambiguous English media posts.
+onnxruntime>=1.20,<2
+
+# Bundled ffmpeg binary used to preserve X GIF/video motion as an uploadable GIF.
+imageio-ffmpeg>=0.6,<1

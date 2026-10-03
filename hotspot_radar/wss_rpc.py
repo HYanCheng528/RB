@@ -68,21 +68,12 @@ class WssRpcClient:
                             continue
                         if response.get("error"):
                             error = response["error"]
-                            message = (
-                                error.get("message", "unknown RPC error")
-                                if isinstance(error, dict)
-                                else str(error)
-                            )
+                            message = error.get("message", "unknown RPC error") if isinstance(error, dict) else str(error)
                             raise WssRpcError(f"{method} failed: {message}")
                         return response.get("result")
                 except WssRpcError:
                     raise
-                except (
-                    OSError,
-                    TimeoutError,
-                    ValueError,
-                    websocket.WebSocketException,
-                ) as exc:
+                except (OSError, TimeoutError, ValueError, websocket.WebSocketException) as exc:
                     last_error = exc
                     if self._socket is not None:
                         try:
@@ -91,9 +82,14 @@ class WssRpcClient:
                             self._socket = None
                     if attempt == 0:
                         continue
-            raise WssRpcError(
-                f"{method} transport failed: {last_error}"
-            ) from last_error
+            raise WssRpcError(f"{method} transport failed: {last_error}") from last_error
+
+    def batch_call(
+        self,
+        calls: list[tuple[str, list[Any]]],
+    ) -> list[Any]:
+        """Keep the transaction path WSS-only while preserving the RPC client API."""
+        return [self.call(method, params) for method, params in calls]
 
     def chain_id(self) -> int:
         return int(self.call("eth_chainId"), 16)
@@ -120,11 +116,7 @@ class WssRpcClient:
         return str(self.call("eth_call", [transaction, block]))
 
     def send_raw_transaction(self, raw_transaction: bytes | str) -> str:
-        value = (
-            raw_transaction
-            if isinstance(raw_transaction, str)
-            else raw_transaction.hex()
-        )
+        value = raw_transaction if isinstance(raw_transaction, str) else raw_transaction.hex()
         if not value.startswith("0x"):
             value = "0x" + value
         return str(self.call("eth_sendRawTransaction", [value]))

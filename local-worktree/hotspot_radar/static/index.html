@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Robinhood Flap X 素材控制台</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="identity">
+        <p class="eyebrow">ROBINHOOD FLAP / X STREAM</p>
+        <h1>X 素材控制台</h1>
+      </div>
+      <div class="runtime-controls">
+        <span id="connection" class="connection">正在读取状态</span>
+        <button id="automation" class="button run" type="button">启动全部</button>
+        <button id="refresh" class="icon-button" type="button" title="立即刷新" aria-label="立即刷新">↻</button>
+      </div>
+    </header>
+
+    <section id="runtime-strip" class="runtime-strip" aria-label="运行状态">
+      <div><span>执行模式</span><strong id="metric-mode">-</strong></div>
+      <div><span>钱包</span><strong id="metric-wallets">0 / 0</strong></div>
+      <div><span>待发素材</span><strong id="metric-candidates">0</strong></div>
+      <div><span>发布任务</span><strong id="metric-jobs">0</strong></div>
+      <div><span>X 延迟</span><strong id="metric-lag">-</strong></div>
+    </section>
+
+    <nav class="tabs" aria-label="素材状态">
+      <button class="tab active" data-state="" type="button">全部</button>
+      <button class="tab" data-state="ready" type="button">待执行</button>
+      <button class="tab" data-state="queued" type="button">已编排</button>
+      <button class="tab" data-state="ignored" type="button">已忽略</button>
+    </nav>
+
+    <main class="workspace">
+      <section class="candidate-list" aria-label="帖子处理结果">
+        <div class="table-head">
+          <span>素材</span>
+          <span>类型</span>
+          <span>变体</span>
+          <span>来源</span>
+          <span>状态</span>
+          <span>时间</span>
+        </div>
+        <div id="candidate-rows" class="table-body"></div>
+        <p id="empty" class="empty" hidden>当前没有帖子处理记录。</p>
+      </section>
+
+      <aside id="detail" class="detail" aria-label="素材详情">
+        <p class="detail-placeholder">选择一条记录查看处理结果。</p>
+      </aside>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

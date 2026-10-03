@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#152536">
+    <title>Robinhood Chain 极速狙击</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/sniper.css">
+  </head>
+  <body class="sniper-page sniper-focus-page">
+    <a class="skip-link" href="#sniper-main">跳到极速执行区</a>
+
+    <header class="topbar sniper-topbar focus-topbar">
+      <div class="identity sniper-identity">
+        <div class="chain-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div>
+          <p class="eyebrow">ROBINHOOD CHAIN / FIRST TOKEN LOCK</p>
+          <h1>极速狙击</h1>
+          <nav class="product-nav" aria-label="产品导航">
+            <a href="/">发币控制台</a>
+            <a href="/radar">发币雷达</a>
+            <a class="active" href="/sniper.html" aria-current="page">极速狙击</a>
+            <a href="/mint">NFT Mint</a>
+          </nav>
+        </div>
+      </div>
+      <div class="runtime-controls sniper-controls focus-controls">
+        <span id="connection" class="connection" role="status" aria-live="polite">正在读取状态</span>
+        <span id="live-badge" class="live-badge" aria-label="真实交易模式">LIVE</span>
+        <button id="refresh" class="icon-button" type="button" title="立即刷新" aria-label="立即刷新状态">↻</button>
+      </div>
+    </header>
+
+    <main id="sniper-main" class="sniper-main focus-main">
+      <section class="mission-deck" aria-labelledby="mission-title">
+        <div class="target-lock-panel">
+          <p class="section-kicker">LIVE TARGET LOCK</p>
+          <div class="target-lock-heading">
+            <span id="mission-lock-mark" class="mission-lock-mark lock-waiting" aria-hidden="true"></span>
+            <div>
+              <p id="mission-state" class="mission-state">等待目标</p>
+              <h2 id="mission-title">第一枚正式币</h2>
+            </div>
+          </div>
+          <strong id="mission-target" class="mission-target">尚未锁定</strong>
+          <p id="mission-target-detail" class="mission-target-detail">Factory 将在 ARM 时自动验链；官方 X CA 命中后服务端自动入队。</p>
+
+          <aside id="radar-handoff" class="radar-handoff" hidden>
+            <div>
+              <span>来自发币雷达</span>
+              <strong id="radar-handoff-project">待读取项目</strong>
+              <p id="radar-handoff-detail">正在读取官方 X 与链上证据。</p>
+            </div>
+            <a href="/radar">返回雷达</a>
+          </aside>
+
+          <div id="launch-gates" class="mission-gates" aria-live="polite">
+            <article id="gate-platform" class="mission-gate gate-waiting">
+              <span>PLATFORM</span>
+              <strong id="gate-platform-label">平台监听</strong>
+              <small id="gate-platform-detail">等待信号</small>
+            </article>
+            <article id="gate-factory" class="mission-gate gate-waiting">
+              <span>FACTORY</span>
+              <strong id="gate-factory-label">自动验链</strong>
+              <small id="gate-factory-detail">ARM 时锁定</small>
+            </article>
+            <article id="gate-token" class="mission-gate gate-waiting">
+              <span>OFFICIAL X</span>
+              <strong id="gate-token-label">等待 CA</strong>
+              <small id="gate-token-detail">命中后自动入队</small>
+            </article>
+          </div>
+        </div>
+
+        <aside class="launch-console" aria-label="执行摘要与主控制">
+          <div class="launch-summary">
+            <div><span>钱包</span><strong id="mission-wallet">钱包 1</strong><small id="mission-balance">读取余额</small></div>
+            <div><span>单笔</span><strong id="mission-amount">0.01 WETH</strong><small>真实买入</small></div>
+            <div><span>网络</span><strong id="mission-chain">Robinhood Chain</strong><small id="mission-profile">NOXA</small></div>
+            <div><span>交易对</span><strong id="mission-pair">WETH / 首币</strong><small>Uniswap v3</small></div>
+          </div>
+
+          <div class="primary-control">
+            <button id="arm" class="mission-start" type="button" disabled>启动并预热</button>
+            <button id="stop" class="mission-stop" type="button" hidden disabled>停止</button>
+            <button id="preheat" class="sniper-secondary-button" type="button" hidden disabled>预热链路</button>
+            <p id="mission-control-note">启动后保持自动监听；命中目标无需点击。</p>
+          </div>
+
+          <form id="buy-form" class="buy-form emergency-buy-form" novalidate>
+            <div class="emergency-heading">
+              <div>
+                <span>应急动作</span>
+                <strong>手工 CA</strong>
+              </div>
+              <small>仅在你已独立核对地址时使用</small>
+            </div>
+            <label class="sr-only" for="token-address">目标代币 CA</label>
+            <div class="buy-entry">
+              <input id="token-address" name="token_address" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴 0x… 目标 CA" aria-describedby="buy-feedback manual-live-note">
+              <button id="buy-button" class="sniper-buy-button" type="submit" disabled>立即买入</button>
+            </div>
+            <p id="buy-feedback" class="form-feedback" role="status" aria-live="polite">启动并预热后可用。</p>
+            <p id="manual-live-note" class="live-caution"><strong>LIVE：</strong>手工 CA 会绕过平台发现流程，直接进入真实执行队列。</p>
+          </form>
+
+          <div class="command-tags compact-command-tags" aria-label="当前配置">
+            <span id="command-profile">Profile · NOXA</span>
+            <span id="command-quote">Quote · WETH</span>
+            <span id="command-chain">Chain · Robinhood</span>
+          </div>
+        </aside>
+      </section>
+
+      <details id="launch-stream" class="focus-disclosure candidate-disclosure">
+        <summary>
+          <span><strong>候选流水</strong><small id="launch-stream-summary">默认收起，只记录平台发现</small></span>
+          <span class="summary-count"><b id="launch-candidate-count">0</b> 条</span>
+        </summary>
+        <div class="disclosure-body">
+          <div class="launch-policy-strip">
+            <span>自动策略</span>
+            <strong id="launch-watch-policy">Factory 自动锁定 + 非 TEST + 官方 X CA</strong>
+            <small id="launch-watch-lock">尚未锁定目标</small>
+            <span id="launch-watch-state" class="attempt-state state-idle">等待发现</span>
+          </div>
+          <div id="launch-candidates" class="launch-candidates" aria-live="polite">
+            <p class="panel-empty">等待 Factory 事件。候选不会提供逐条买入按钮。</p>
+          </div>
+          <p id="launch-feedback" class="panel-message" role="status" aria-live="polite">Factory 自动锁定、非 TEST 元数据与官方 X CA 匹配后，服务端自动入队。</p>
+        </div>
+      </details>
+
+      <details id="advanced-console" class="focus-disclosure advanced-disclosure">
+        <summary>
+          <span><strong>高级详情</strong><small>订单、延迟、RPC、Factory 证据与参数</small></span>
+          <span class="summary-arrow" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="disclosure-body advanced-body">
+          <section id="sniper-runtime-strip" class="runtime-strip sniper-runtime-strip" aria-label="终端运行概览">
+            <div><span>执行状态</span><strong id="metric-state">读取中</strong></div>
+            <div><span>平台监控</span><strong id="metric-network">读取中</strong></div>
+            <div><span>Factory</span><strong id="metric-profile">等待候选</strong></div>
+            <div><span>首币目标</span><strong id="metric-quote">等待发现</strong></div>
+            <div><span>Quote / 余额</span><strong id="metric-sources">-</strong></div>
+            <div><span>发现 → 广播</span><strong id="metric-latency">-</strong></div>
+          </section>
+
+          <div class="advanced-grid">
+            <section class="instrument-panel sources-panel" aria-labelledby="sources-title">
+              <div class="panel-heading"><div><p class="section-kicker">DISCOVERY</p><h2 id="sources-title">发现来源</h2></div><span id="accounts-summary" class="panel-note">等待连接</span></div>
+              <div id="account-list" class="account-list" aria-live="polite"><p class="panel-empty">正在读取发现来源。</p></div>
+            </section>
+
+            <section class="instrument-panel pool-panel" aria-labelledby="pool-title">
+              <div class="panel-heading"><div><p class="section-kicker">FACTORY EVIDENCE</p><h2 id="pool-title">Factory 自动验链</h2></div><span id="pool-status" class="pool-status pool-idle">等待候选</span></div>
+              <dl class="pool-facts">
+                <div><dt>链上佐证</dt><dd id="pool-count">0 / 0</dd></div><div><dt>Launch Enabled</dt><dd id="pool-liquid-count">未知</dd></div>
+                <div><dt>协议 / Quote</dt><dd id="router-count">-</dd></div><div><dt>最后事件区块</dt><dd id="pool-block">-</dd></div>
+                <div><dt>最后链上事件</dt><dd id="pool-updated">-</dd></div>
+              </dl>
+              <dl class="factory-addresses">
+                <div><dt>Factory</dt><dd id="factory-address">-</dd></div><div><dt>部署者</dt><dd id="factory-deployer">-</dd></div>
+                <div><dt>Router</dt><dd id="factory-router">-</dd></div><div><dt>Pool Factory</dt><dd id="factory-pool-factory">-</dd></div>
+                <div><dt>Position Manager</dt><dd id="factory-position-manager">-</dd></div><div><dt>Locker</dt><dd id="factory-locker">-</dd></div>
+              </dl>
+              <dl class="factory-verification-facts">
+                <div><dt>自动验链</dt><dd id="factory-auto-verified">等待 ARM</dd></div><div><dt>Runtime Codehash</dt><dd id="factory-codehash">-</dd></div>
+                <div><dt>部署区块</dt><dd id="factory-deployed-block">-</dd></div><div><dt>验证区块</dt><dd id="factory-verified-block">-</dd></div>
+                <div><dt>创建交易</dt><dd id="factory-creation-tx">-</dd></div><div><dt>Factory Fingerprint</dt><dd id="factory-fingerprint">-</dd></div>
+              </dl>
+              <div id="pool-candidates" class="pool-candidates" aria-live="polite"><p class="panel-empty">等待链上证据。</p></div>
+              <div class="factory-actions">
+                <p id="factory-action-feedback" class="form-feedback" role="status" aria-live="polite">ARM 时自动验链并锁定；开盘无需点击。</p>
+                <details id="factory-advanced-actions" class="factory-advanced-actions"><summary>应急撤销</summary><button id="factory-action" class="inline-action" type="button" hidden disabled>撤销自动锁定</button></details>
+              </div>
+              <p id="pool-error" class="pool-message">Factory 状态以后端链上验证为准。</p>
+            </section>
+
+            <section class="instrument-panel settings-panel" aria-labelledby="settings-title">
+              <div class="panel-heading"><div><p class="section-kicker">EXECUTION PROFILE</p><h2 id="settings-title">钱包与参数</h2></div><span id="plan-profile-badge" class="profile-mark">DEFAULT</span></div>
+              <form id="profile-form" class="profile-form" novalidate>
+                <label for="profile-select">平台 Profile</label><div class="profile-entry"><select id="profile-select" name="profile_id" disabled><option value="">默认配置</option></select><button id="switch-profile" class="inline-action" type="submit" disabled>切换</button></div>
+                <p id="profile-feedback" class="form-feedback" role="status" aria-live="polite">只有终端停止时才能切换 Profile。</p>
+              </form>
+              <dl class="plan-facts">
+                <div><dt>Profile</dt><dd id="plan-profile">默认配置</dd></div><div><dt>网络</dt><dd id="plan-chain">Robinhood Chain</dd></div>
+                <div><dt>Quote</dt><dd id="plan-quote-symbol">-</dd></div><div><dt>Quote 合约</dt><dd id="plan-quote-token">-</dd></div>
+                <div><dt>Quote 精度</dt><dd id="plan-quote-decimals">-</dd></div><div><dt>签名钱包</dt><dd id="plan-wallet">-</dd></div>
+                <div><dt>钱包地址</dt><dd id="plan-address">-</dd></div><div><dt>Quote 余额</dt><dd id="plan-balance">-</dd></div><div><dt>Nonce</dt><dd id="plan-nonce">-</dd></div>
+              </dl>
+              <form id="settings-form" class="settings-form" novalidate>
+                <label for="amount-in"><span>每次买入</span><small id="amount-unit">Quote</small></label><input id="amount-in" name="amount_in" type="text" inputmode="decimal" autocomplete="off" placeholder="0.01">
+                <label for="min-amount-out"><span>最小获得</span><small>目标币原始单位</small></label><input id="min-amount-out" name="min_amount_out" type="text" inputmode="numeric" autocomplete="off" placeholder="1">
+                <label for="session-spend-limit"><span>会话支出上限</span><small id="limit-unit">Quote</small></label><input id="session-spend-limit" name="session_spend_limit" type="text" inputmode="decimal" autocomplete="off" placeholder="0.01">
+                <button id="save-settings" class="settings-save" type="submit" disabled>保存执行参数</button><p id="settings-feedback" class="form-feedback" role="status" aria-live="polite">参数由服务端保存。</p>
+              </form>
+            </section>
+
+            <section class="instrument-panel guard-panel" aria-labelledby="guard-title">
+              <div class="panel-heading"><div><p class="section-kicker">RPC / GUARDS</p><h2 id="guard-title">执行门禁</h2></div><span id="guard-status" class="guard-mark">检查中</span></div>
+              <div class="guard-list">
+                <div class="guard-item"><span>执行模式</span><strong id="risk-mode">-</strong></div><div class="guard-item"><span>允许路由</span><strong id="risk-route">-</strong></div>
+                <div class="guard-item"><span>最小输出</span><strong id="risk-min-out">-</strong></div><div class="guard-item guard-budget"><span>会话预算</span><strong id="risk-session">-</strong><div id="risk-session-bar" class="budget-track" role="progressbar" aria-label="会话预算使用率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div></div>
+                <div class="guard-item"><span>广播策略</span><strong id="risk-broadcast">-</strong></div>
+              </div>
+              <p id="guard-note" class="guard-note">只有 LIVE，没有 dry-run。</p>
+            </section>
+
+            <section class="instrument-panel preview-panel" aria-labelledby="preview-title">
+              <div class="panel-heading"><div><p class="section-kicker">ROUTE</p><h2 id="preview-title">路由能力</h2></div><span id="preview-status" class="capability-mark">读取中</span></div>
+              <dl class="capability-facts"><div><dt>Quote Token</dt><dd id="preview-quote-token">-</dd></div><div><dt>链上报价</dt><dd id="preview-quote-state">-</dd></div><div><dt>Gas 模拟</dt><dd id="preview-gas-state">-</dd></div><div><dt>输出下限</dt><dd id="preview-min-out">-</dd></div></dl>
+              <p id="preview-message" class="panel-message">只展示服务端能力。</p>
+            </section>
+
+            <section class="instrument-panel attempt-panel" aria-labelledby="attempt-title">
+              <div class="panel-heading"><div><p class="section-kicker">CURRENT EXECUTION</p><h2 id="attempt-title">当前执行</h2></div><span id="attempt-state" class="attempt-state state-idle">等待信号</span></div>
+              <div id="attempt-detail" class="attempt-detail"><p class="panel-empty">尚无执行记录。</p></div>
+            </section>
+
+            <section class="instrument-panel latency-panel advanced-wide" aria-labelledby="latency-title">
+              <div class="panel-heading"><div><p class="section-kicker">LATENCY</p><h2 id="latency-title">执行延迟</h2></div><strong id="latency-total" class="panel-reading">尚无执行</strong></div>
+              <div class="execution-flight"><div class="execution-flight-label"><span>REAL EXECUTION FLIGHT RECORDER</span><small>信号接收至链上确认</small></div><div id="latency-rail" class="latency-rail" aria-live="polite"><ol id="latency-stages" class="latency-stages"></ol></div></div>
+            </section>
+
+            <section class="instrument-panel orders-panel advanced-wide" aria-labelledby="orders-title">
+              <div class="panel-heading orders-heading"><div><p class="section-kicker">EXECUTION JOURNAL</p><h2 id="orders-title">订单</h2></div><span id="orders-count" class="panel-note">0 条</span></div>
+              <div class="orders-table"><div class="order-row order-head" aria-hidden="true"><span>状态</span><span>来源</span><span>CA</span><span>买入</span><span>池 / 路由</span><span>耗时</span><span>时间 / TX</span></div><div id="order-rows" class="order-rows" aria-live="polite"><p class="panel-empty">暂无执行记录。</p></div></div>
+            </section>
+          </div>
+        </div>
+      </details>
+
+      <footer class="terminal-footer focus-footer"><span>ROBINHOOD CHAIN</span><p id="footer-profile-copy">极速单任务模式 · 自动目标锁</p></footer>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script src="/sniper.js"></script>
+  </body>
+</html>

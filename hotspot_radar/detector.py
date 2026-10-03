@@ -13,9 +13,13 @@ from .variants import VariantPolicy
 
 URL_RE = re.compile(r"https?://\S+", re.IGNORECASE)
 MENTION_RE = re.compile(r"(?<!\w)@\w+")
-TERM_RE = re.compile(r"#[A-Za-z0-9_]+|[A-Za-z][A-Za-z0-9_'-]{2,}|[\u4e00-\u9fff]{2,}")
+TERM_RE = re.compile(
+    r"#[A-Za-z0-9_]+|[A-Za-z][A-Za-z0-9_'-]{2,}|[\u4e00-\u9fff]{2,}"
+)
 SPACE_RE = re.compile(r"\s+")
-REPOST_PREFIX_RE = re.compile(r"^RT\s+@[A-Za-z0-9_]{1,15}\s*:\s*", re.IGNORECASE)
+REPOST_PREFIX_RE = re.compile(
+    r"^RT\s+@[A-Za-z0-9_]{1,15}\s*:\s*", re.IGNORECASE
+)
 STOPWORDS = {
     "about",
     "after",
@@ -72,26 +76,52 @@ CLUSTER_GENERIC = {
     "internet",
     "meme",
     "memecoin",
+    "noxa",
+    "robinhood",
     "token",
     "viral",
 }
 CHANNEL_REASONS = {
-    "priority": "priority_source",
-    "monitored": "monitored_source",
-    "discovery_account": "discovery_account",
-    "discovery_query": "discovery_query",
+    "bankr_reply": "bankr_reply",
+    "bankr_command": "bankr_command",
+    "priority_account": "priority_account",
+    "key_account": "key_account",
+    "narrative_scout": "narrative_scout",
+    "meme_account": "meme_account",
+    "ecosystem": "ecosystem_source",
+    "ecosystem_discovery": "ecosystem_discovery",
+    "cat_discovery": "cat_discovery",
+    "meme_discovery": "meme_discovery",
 }
 MONITORED_REPOST_CHANNELS = {
-    "priority",
-    "monitored",
-    "discovery_account",
-    "discovery_query",
+    "bankr_reply",
+    "bankr_command",
+    "priority_account",
+    "key_account",
+    "narrative_scout",
+    "ecosystem",
+    "ecosystem_discovery",
+    "cat_discovery",
+    "meme_discovery",
+    "meme_account",
 }
+
+
+def _discovery_bucket(post: SocialPost) -> str:
+    if post.source_channel == "meme_account":
+        return "fixed_account"
+    prefix = "noxa-radar:meme_discovery:"
+    for tag in post.matched_rule_tags:
+        if tag.startswith(prefix):
+            return tag[len(prefix) :].strip().lower()
+    return ""
 
 
 def extract_terms(post: SocialPost) -> tuple[str, ...]:
     values: list[str] = [f"#{value.lower()}" for value in post.hashtags]
-    text = MENTION_RE.sub(" ", URL_RE.sub(" ", f"{post.text} {post.referenced_text}"))
+    text = MENTION_RE.sub(
+        " ", URL_RE.sub(" ", f"{post.text} {post.referenced_text}")
+    )
     for match in TERM_RE.finditer(text):
         value = match.group(0).lower()
         if value.startswith("#") or value not in STOPWORDS:
@@ -101,7 +131,9 @@ def extract_terms(post: SocialPost) -> tuple[str, ...]:
 
 def _cluster_terms(post: SocialPost) -> set[str]:
     return {
-        term for term in extract_terms(post) if term.lstrip("#") not in CLUSTER_GENERIC
+        term
+        for term in extract_terms(post)
+        if term.lstrip("#") not in CLUSTER_GENERIC
     }
 
 
@@ -148,42 +180,22 @@ def _candidate_terms(posts: list[SocialPost]) -> tuple[str, ...]:
     return tuple(ordered[:8])
 
 
-def _suggestions(title: str, terms: tuple[str, ...]) -> tuple[str, str]:
-    preferred = [
-        term.lstrip("#") for term in terms if term.lstrip("#") not in CLUSTER_GENERIC
-    ]
-    name = " ".join(preferred[:4]).strip()
-    if not name:
-        name = " ".join(title.split()[:5])
-    name = name[:48].strip() or "Untitled"
-
-    symbol_source = preferred[0] if preferred else name
-    symbol = re.sub(r"[^A-Za-z0-9]", "", symbol_source).upper()[:10]
-    if len(symbol) < 2:
-        words = re.findall(r"[A-Za-z0-9]+", name)
-        symbol = "".join(word[0] for word in words).upper()[:10] or "MEME"
-    return name, symbol
-
-
 class HotspotDetector:
     def __init__(
         self,
         rules: DetectionRules,
-        priority_accounts: Iterable[str],
-        monitored_accounts: Iterable[str] = (),
+        fast_accounts: Iterable[str],
+        watch_accounts: Iterable[str] = (),
         material_processor: MaterialProcessor | None = None,
         variant_policy: VariantPolicy | None = None,
     ) -> None:
         self.rules = rules
-        self.priority_accounts = {account.lower() for account in priority_accounts}
-        self.watched_accounts = self.priority_accounts | {
-            account.lower() for account in monitored_accounts
+        self.fast_accounts = {account.lower() for account in fast_accounts}
+        self.watched_accounts = self.fast_accounts | {
+            account.lower() for account in watch_accounts
         }
         self.material_processor = material_processor or MaterialProcessor()
-        self.variant_policy = variant_policy or VariantPolicy(
-            rules.variants_per_post,
-            rules.variant_interval_seconds,
-        )
+        self.variant_policy = variant_policy or VariantPolicy()
 
     def detect(
         self,
@@ -193,14 +205,14 @@ class HotspotDetector:
     ) -> list[Candidate]:
         recent = sorted(
             [
-                post
-                for post in posts
-                if (
-                    not post.is_repost
-                    or post.author.lower() in self.watched_accounts
-                    or post.source_channel in MONITORED_REPOST_CHANNELS
-                )
-                and 0 <= now - post.created_at <= self.rules.freshness_seconds
+            post
+            for post in posts
+            if (
+                not post.is_repost
+                or post.author.lower() in self.watched_accounts
+                or post.source_channel in MONITORED_REPOST_CHANNELS
+            )
+            and 0 <= now - post.created_at <= self.rules.freshness_seconds
             ],
             key=lambda post: (post.created_at, post.post_id),
             reverse=True,
@@ -210,19 +222,22 @@ class HotspotDetector:
         for post in recent:
             channel_reason = CHANNEL_REASONS.get(post.source_channel)
             reasons = [
-                channel_reason or ("watched_repost" if post.is_repost else "new_post")
+                channel_reason
+                or ("watched_repost" if post.is_repost else "new_post")
             ]
             if post.is_repost and "watched_repost" not in reasons:
                 reasons.append("watched_repost")
-            if post.author.lower() in self.priority_accounts:
-                reasons.append("priority_source")
+            if post.author.lower() in self.fast_accounts:
+                reasons.append("fast_account")
             if post.engagement_burst:
                 reasons.append("engagement_burst")
             if any(_trend_matches((post,), trend) for trend in trend_list):
                 reasons.append("x_trending")
+            discovery_bucket = _discovery_bucket(post)
+            if discovery_bucket:
+                reasons.append(f"meme_rule_{discovery_bucket}")
             terms = _candidate_terms([post])
             title = _title(post)
-            fallback_name, fallback_symbol = _suggestions(title, terms)
             material = self.material_processor.process(post)
             variant_decision = (
                 self.variant_policy.decide(post, material)
@@ -234,16 +249,40 @@ class HotspotDetector:
                 if variant_decision
                 else ()
             )
-            if material.category == "animal" and material.action == "launch":
-                reasons.append("animal_material")
+            if material.category == "cat" and material.action == "launch":
+                reasons.append("cat_fast_lane")
+            inherited_bankr_reply = (
+                post.source_channel == "bankr_command"
+                and post.event_type == "reply"
+                and post.referenced_post_id
+                and not re.search(
+                    r"\$(?!ETH\b)[A-Za-z][A-Za-z0-9_]{1,14}\b|"
+                    r"\b(?:launch|deploy|create)\b",
+                    post.text,
+                    re.IGNORECASE,
+                )
+            )
             canonical_post_id = (
-                post.referenced_post_id
-                if post.event_type == "repost" and post.referenced_post_id
+                (
+                    "bankr-thread:"
+                    + (post.conversation_id or post.referenced_post_id)
+                    if post.conversation_id or post.referenced_post_id
+                    else f"bankr-ca:{material.token_address.lower()}"
+                )
+                if material.trigger == "bankr_ca_reply"
+                else "bankr-thread:" + (post.conversation_id or post.post_id)
+                if material.trigger == "bankr_media_request"
+                else post.referenced_post_id
+                if (
+                    post.event_type in {"quote", "repost"}
+                    or inherited_bankr_reply
+                )
+                and post.referenced_post_id
                 else post.post_id
             )
             candidate = Candidate(
                 candidate_id=hashlib.sha256(
-                    canonical_post_id.encode("utf-8")
+                    canonical_post_id.encode("ascii")
                 ).hexdigest()[:20],
                 title=title,
                 terms=terms,
@@ -252,15 +291,22 @@ class HotspotDetector:
                 source_posts=(post,),
                 first_seen_at=post.fetched_at,
                 last_seen_at=post.fetched_at,
-                suggested_name=material.name or fallback_name,
-                suggested_symbol=material.symbol or fallback_symbol,
+                suggested_name=material.name,
+                suggested_symbol=material.symbol,
                 category=material.category,
                 description=material.description,
                 selected_image_url=material.selected_image_url,
+                selected_media_url=material.selected_media_url,
+                selected_media_type=material.selected_media_type,
                 image_strategy=material.image_strategy,
                 auto_action=material.action,
                 skip_reason=material.skip_reason,
                 canonical_post_id=canonical_post_id,
+                source_token_address=material.token_address,
+                media_fingerprint=material.media_fingerprint,
+                visual_text=material.visual_text,
+                visual_subject=material.visual_subject,
+                discovery_bucket=discovery_bucket,
                 variant_plan=tuple(item.public_dict() for item in variants),
                 variant_policy=(
                     variant_decision.public_dict() if variant_decision else {}

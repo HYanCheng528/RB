@@ -1,0 +1,907 @@
+:root {
+  --radar-night: #142535;
+  --radar-night-deep: #0e1b28;
+  --radar-blue: #4f9fd3;
+  --radar-blue-soft: #d8eaf5;
+  --radar-green: #14785c;
+  --radar-green-soft: #dcefe8;
+  --radar-amber: #98540c;
+  --radar-amber-soft: #f5e7d6;
+  --radar-red: #b84a46;
+  --radar-red-soft: #f6dfdd;
+  --radar-paper: #edf2f5;
+  --radar-card: #f9fbfc;
+  --radar-ink: #172631;
+  --radar-muted: #60717d;
+  --radar-line: #c8d4db;
+  --radar-shadow: 0 16px 40px rgb(20 37 53 / 11%);
+}
+
+.launch-radar-page {
+  min-width: 320px;
+  margin: 0;
+  color: var(--radar-ink);
+  background:
+    linear-gradient(90deg, rgb(79 159 211 / 5%) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(rgb(79 159 211 / 5%) 1px, transparent 1px) 0 0 / 56px 56px,
+    var(--radar-paper);
+  font-family: "Segoe UI Variable", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+}
+
+.radar-skip-link {
+  position: fixed;
+  z-index: 50;
+  top: 8px;
+  left: 8px;
+  padding: 10px 14px;
+  color: white;
+  background: var(--radar-night);
+  border-radius: 4px;
+  transform: translateY(-160%);
+}
+
+.radar-skip-link:focus { transform: translateY(0); }
+
+.radar-topbar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  gap: 24px;
+  color: #f4f8fb;
+  background:
+    linear-gradient(112deg, rgb(79 159 211 / 15%), transparent 44%),
+    var(--radar-night-deep);
+  border-bottom: 1px solid rgb(255 255 255 / 14%);
+  box-shadow: 0 8px 24px rgb(14 27 40 / 18%);
+}
+
+.radar-identity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.radar-identity h1 {
+  margin: 1px 0 8px;
+  font-family: Bahnschrift, "Arial Narrow", sans-serif;
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 650;
+  letter-spacing: .03em;
+}
+
+.radar-identity .eyebrow { color: #8fc2e2; }
+
+.radar-sigil {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border: 1px solid rgb(143 194 226 / 55%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(79 159 211 / 24%) 0 2px, transparent 3px);
+  overflow: hidden;
+}
+
+.radar-sigil::before,
+.radar-sigil::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgb(143 194 226 / 36%);
+  border-radius: 50%;
+}
+
+.radar-sigil::after { inset: 20px; }
+
+.radar-sigil span {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 1px;
+  height: 28px;
+  transform-origin: bottom;
+  background: linear-gradient(transparent, var(--radar-blue));
+}
+
+.radar-sigil span:nth-child(1) { transform: rotate(18deg); }
+.radar-sigil span:nth-child(2) { transform: rotate(118deg); }
+.radar-sigil span:nth-child(3) { transform: rotate(238deg); }
+
+.radar-topbar .product-nav {
+  display: flex;
+  max-width: min(100vw - 32px, 760px);
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.radar-topbar .product-nav::-webkit-scrollbar { display: none; }
+
+.radar-topbar .product-nav a {
+  flex: 0 0 auto;
+  color: #a9bbc7;
+}
+
+.radar-topbar .product-nav a.active {
+  color: white;
+  border-color: var(--radar-blue);
+  background: rgb(79 159 211 / 17%);
+}
+
+.radar-runtime {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.radar-connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  color: #c3d1da;
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 4px;
+  font: 600 .78rem/1 "Cascadia Code", Consolas, monospace;
+}
+
+.radar-connection i {
+  width: 8px;
+  height: 8px;
+  background: #d6a25e;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgb(214 162 94 / 14%);
+}
+
+.radar-connection.online i {
+  background: #53c49c;
+  box-shadow: 0 0 0 4px rgb(83 196 156 / 15%);
+}
+
+.radar-connection.stale i {
+  background: #e27b73;
+  box-shadow: 0 0 0 4px rgb(226 123 115 / 15%);
+}
+
+.radar-refresh {
+  width: 38px;
+  height: 38px;
+  color: #c9d6df;
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.radar-refresh:hover { color: white; border-color: var(--radar-blue); }
+
+.radar-main {
+  width: min(1160px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 38px 0 28px;
+}
+
+.radar-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(360px, .8fr);
+  gap: 34px;
+  align-items: end;
+  padding: 28px 30px;
+  color: white;
+  background:
+    linear-gradient(120deg, rgb(79 159 211 / 24%), transparent 52%),
+    var(--radar-night);
+  border-radius: 8px;
+  box-shadow: var(--radar-shadow);
+}
+
+.radar-kicker {
+  margin: 0 0 7px;
+  color: var(--radar-blue);
+  font: 700 .7rem/1.2 "Cascadia Code", Consolas, monospace;
+  letter-spacing: .16em;
+}
+
+.radar-intro h2,
+.queue-heading h2 {
+  margin: 0;
+  font-family: Bahnschrift, "Arial Narrow", sans-serif;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+.radar-intro h2 { font-size: clamp(1.8rem, 4vw, 3.2rem); }
+
+.radar-intro > div > p:last-child {
+  max-width: 680px;
+  margin: 14px 0 0;
+  color: #b9c8d1;
+  line-height: 1.7;
+}
+
+.radar-source-health {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.radar-source-health div {
+  min-width: 0;
+  padding: 14px 13px;
+  border-right: 1px solid rgb(255 255 255 / 12%);
+}
+
+.radar-source-health div:last-child { border-right: 0; }
+
+.radar-source-health dt {
+  color: #8ea3b1;
+  font: 600 .66rem/1.2 "Cascadia Code", Consolas, monospace;
+  letter-spacing: .08em;
+}
+
+.radar-source-health dd {
+  margin: 7px 0 0;
+  color: #f4f8fb;
+  font-size: .86rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+#source-updated { font-size: .7rem; }
+
+.radar-queue {
+  margin-top: 28px;
+  padding: 24px;
+  background: rgb(249 251 252 / 88%);
+  border: 1px solid var(--radar-line);
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgb(20 37 53 / 7%);
+  backdrop-filter: blur(8px);
+}
+
+.queue-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--radar-line);
+}
+
+.queue-heading h2 { font-size: 1.55rem; }
+
+.radar-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #e3eaee;
+  border-radius: 5px;
+}
+
+.radar-tab {
+  min-height: 38px;
+  padding: 0 13px;
+  color: #61717c;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.radar-tab span {
+  margin-left: 5px;
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+
+.radar-tab.active {
+  color: white;
+  background: var(--radar-night);
+  box-shadow: 0 3px 8px rgb(20 37 53 / 15%);
+}
+
+.radar-projects {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.radar-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) 190px;
+  gap: 20px;
+  min-height: 210px;
+  padding: 20px;
+  background: var(--radar-card);
+  border: 1px solid #d1dce2;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+
+.radar-card:hover {
+  border-color: #9bb7c8;
+  box-shadow: 0 10px 25px rgb(20 37 53 / 9%);
+  transform: translateY(-1px);
+}
+
+.radar-card.is-prepared { border-color: #8fc5b4; }
+.radar-card.is-expired { opacity: .65; }
+.radar-card.has-risk {
+  border-color: #d59b97;
+  box-shadow: inset 4px 0 0 var(--radar-red);
+}
+
+.evidence-rail {
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 5px;
+  padding-right: 14px;
+  border-right: 1px solid var(--radar-line);
+}
+
+.evidence-step {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 9px;
+  color: #657680;
+  background: #e8eef1;
+  border-left: 4px solid #aab7be;
+  border-radius: 2px;
+}
+
+.evidence-step span {
+  font: 700 .62rem/1.1 "Cascadia Code", Consolas, monospace;
+  letter-spacing: .07em;
+}
+
+.evidence-step strong { font-size: .78rem; }
+.evidence-step.good { color: #125b48; background: var(--radar-green-soft); border-color: var(--radar-green); }
+.evidence-step.hint { color: #7b450c; background: var(--radar-amber-soft); border-color: var(--radar-amber); }
+.evidence-step.missing { color: #697780; background: #edf1f3; border-color: #b3bec4; }
+
+.project-main { min-width: 0; }
+
+.project-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.project-heading h3 {
+  margin: 0;
+  font-family: Bahnschrift, "Arial Narrow", sans-serif;
+  font-size: 1.35rem;
+  font-weight: 650;
+}
+
+.project-handle {
+  display: inline-block;
+  margin-top: 5px;
+  color: #527085;
+  font: 600 .78rem/1.2 "Cascadia Code", Consolas, monospace;
+  text-decoration: none;
+}
+
+.project-handle:hover { color: #246b99; text-decoration: underline; }
+.project-handle.is-missing { color: var(--radar-muted); }
+.project-handle.is-unconfirmed { color: var(--radar-amber); }
+
+.launch-time {
+  flex: 0 0 auto;
+  max-width: min(340px, 42%);
+  text-align: right;
+}
+
+.launch-time strong {
+  display: block;
+  color: var(--radar-amber);
+  font: 700 .94rem/1.2 "Cascadia Code", Consolas, monospace;
+}
+
+.launch-time small { color: var(--radar-muted); font-size: .7rem; }
+
+.launch-time-original {
+  margin-top: 5px;
+  display: block;
+  overflow-wrap: anywhere;
+  color: #6e7e88;
+  font-size: .68rem;
+  line-height: 1.35;
+}
+
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+}
+
+.project-meta span,
+.project-meta a {
+  padding: 5px 8px;
+  color: #445c6c;
+  background: #e7eef2;
+  border-radius: 3px;
+  font-size: .72rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.project-meta a {
+  color: #246b99;
+  box-shadow: inset 0 -1px 0 #91bad3;
+}
+
+.project-meta a:hover { color: #174f73; background: #dceaf2; }
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.project-link {
+  min-height: 30px;
+  padding: 5px 8px;
+  display: inline-flex;
+  align-items: center;
+  color: #246b99;
+  background: #f7fafb;
+  border: 1px solid #b9cdd9;
+  border-radius: 3px;
+  font-size: .72rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.project-link:hover { color: #174f73; border-color: var(--radar-blue); }
+
+.contract-addresses {
+  margin-top: 12px;
+  padding: 11px 12px;
+  background: #f2f6f8;
+  border: 1px solid #c8d5dc;
+  border-radius: 4px;
+}
+
+.contract-addresses.is-multiple {
+  background: #fff7f6;
+  border-color: #d9aaa6;
+}
+
+.contract-addresses-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  color: var(--radar-muted);
+  font-size: .7rem;
+}
+
+.contract-addresses-heading strong { color: #324b5b; }
+
+.contract-warning {
+  margin-left: auto;
+  color: #8e2824;
+  font-weight: 800;
+}
+
+.contract-address-list {
+  display: grid;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.contract-address-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 9px;
+  align-items: center;
+}
+
+.contract-address-link,
+.contract-address-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #1e6088;
+  font: 650 .72rem/1.45 "Cascadia Code", Consolas, monospace;
+  text-decoration: none;
+  user-select: all;
+}
+
+.contract-address-link:hover { text-decoration: underline; }
+.contract-address-text { color: #344d5c; }
+
+.copy-contract-address {
+  min-width: 54px;
+  min-height: 34px;
+  color: #355568;
+  background: white;
+  border: 1px solid #b9cbd5;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: .7rem;
+  font-weight: 750;
+}
+
+.copy-contract-address:hover:not(:disabled) {
+  color: #174f73;
+  border-color: var(--radar-blue);
+}
+
+.copy-contract-address:disabled { cursor: wait; opacity: .68; }
+
+.contract-link-note {
+  grid-column: 1 / -1;
+  color: var(--radar-amber);
+  font-size: .67rem;
+}
+
+.source-evidence {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  color: #314957;
+  background: #eff5f8;
+  border-left: 3px solid var(--radar-blue);
+  border-radius: 2px;
+  line-height: 1.55;
+}
+
+.source-evidence.source-third_party {
+  background: #fbf5ed;
+  border-left-color: var(--radar-amber);
+}
+
+.source-evidence.source-official {
+  background: #eef7f3;
+  border-left-color: var(--radar-green);
+}
+
+.source-evidence.source-important {
+  background: #eef5fa;
+  border-left-color: var(--radar-blue);
+}
+
+.source-evidence-heading,
+.source-evidence-footer,
+.third-party-source {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.source-kind {
+  color: var(--radar-muted);
+  font: 800 .62rem/1.2 "Cascadia Code", Consolas, monospace;
+  letter-spacing: .06em;
+}
+
+.source-kind.source-official { color: var(--radar-green); }
+.source-kind.source-important { color: #236f9f; }
+.source-kind.source-third_party { color: var(--radar-amber); }
+
+.source-account-link {
+  color: #246b99;
+  font: 700 .72rem/1.2 "Cascadia Code", Consolas, monospace;
+  text-decoration: none;
+}
+
+.source-account-link:hover { text-decoration: underline; }
+
+.source-evidence p {
+  display: -webkit-box;
+  margin: 8px 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.source-evidence-footer {
+  margin-top: 7px;
+  color: var(--radar-muted);
+  font-size: .7rem;
+}
+
+.external-evidence-link {
+  color: #246b99;
+  font-size: .74rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.external-evidence-link:hover { text-decoration: underline; }
+
+.project-reasons {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--radar-muted);
+  font-size: .78rem;
+}
+
+.project-reasons strong { color: #324b5b; }
+
+.third-party-details {
+  margin-top: 12px;
+  color: var(--radar-muted);
+  font-size: .78rem;
+}
+
+.third-party-details summary { cursor: pointer; font-weight: 700; }
+.third-party-details ul { margin: 9px 0 0; padding: 0; list-style: none; }
+.third-party-details li {
+  padding: 9px 10px;
+  background: #f4f7f8;
+  border-left: 3px solid #c4d0d6;
+}
+.third-party-details li + li { margin-top: 7px; }
+.third-party-details p { margin: 6px 0; line-height: 1.45; }
+.third-party-source time { color: var(--radar-muted); font-size: .68rem; }
+
+.project-command {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 14px;
+  padding-left: 16px;
+  border-left: 1px solid var(--radar-line);
+}
+
+.signal-summary {
+  display: grid;
+  gap: 8px;
+}
+
+.signal-summary-label {
+  color: var(--radar-muted);
+  font: 700 .64rem/1.2 "Cascadia Code", Consolas, monospace;
+  letter-spacing: .08em;
+}
+
+.signal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.signal-tag {
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 7px;
+  color: #52636d;
+  background: #e9eef1;
+  border: 1px solid #c5d0d6;
+  border-radius: 3px;
+  font-size: .7rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.signal-tag.verified {
+  color: #125b48;
+  background: var(--radar-green-soft);
+  border-color: #8fc5b4;
+}
+
+.signal-tag.caution {
+  color: #7b450c;
+  background: var(--radar-amber-soft);
+  border-color: #dbb98f;
+}
+
+.signal-tag.priority {
+  color: #1d638f;
+  background: var(--radar-blue-soft);
+  border-color: #90bdd7;
+}
+
+.signal-tag.risk {
+  color: #8e2824;
+  background: var(--radar-red-soft);
+  border-color: var(--radar-red);
+}
+
+.signal-tag.prepared {
+  color: #125b48;
+  background: #edf8f4;
+  border-color: #8fc5b4;
+}
+
+.project-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.prepare-project {
+  min-height: 48px;
+  padding: 0 14px;
+  color: white;
+  background: var(--radar-night);
+  border: 1px solid var(--radar-night);
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.prepare-project:hover:not(:disabled) { background: #1d3a50; border-color: var(--radar-blue); }
+.prepare-project.prepared { color: #0f5d47; background: var(--radar-green-soft); border-color: #8fc5b4; }
+.prepare-project:disabled { cursor: not-allowed; opacity: .58; }
+
+.ignore-project {
+  min-height: 34px;
+  color: #667782;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.ignore-project:hover { color: var(--radar-red); }
+.project-feedback { min-height: 1.3em; margin: 0; color: var(--radar-muted); font-size: .72rem; line-height: 1.35; }
+.project-feedback.error { color: var(--radar-red); }
+
+.radar-empty {
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--radar-muted);
+}
+
+.radar-empty strong { color: var(--radar-ink); font-size: 1.05rem; }
+.radar-empty p { margin: 8px 0 0; }
+
+.radar-card-skeleton {
+  min-height: 180px;
+  border-color: transparent;
+  background:
+    linear-gradient(90deg, transparent, rgb(255 255 255 / 76%), transparent) -100% 0 / 50% 100% no-repeat,
+    #e4ebef;
+  animation: radar-shimmer 1.35s ease-in-out infinite;
+}
+
+.radar-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 2px 0;
+  color: var(--radar-muted);
+  font-size: .76rem;
+}
+
+.radar-footer span {
+  color: #3c596a;
+  font: 700 .7rem/1.4 "Cascadia Code", Consolas, monospace;
+  letter-spacing: .05em;
+}
+
+.radar-footer p { margin: 0; }
+
+.radar-toast {
+  position: fixed;
+  z-index: 40;
+  right: 20px;
+  bottom: 20px;
+  max-width: min(420px, calc(100vw - 40px));
+  padding: 12px 15px;
+  color: white;
+  background: var(--radar-night);
+  border-left: 4px solid var(--radar-blue);
+  border-radius: 4px;
+  box-shadow: var(--radar-shadow);
+}
+
+.radar-toast.error { border-color: var(--radar-red); }
+
+.radar-refresh:focus-visible,
+.radar-tab:focus-visible,
+.prepare-project:focus-visible,
+.ignore-project:focus-visible,
+.third-party-details summary:focus-visible,
+.source-evidence a:focus-visible,
+.project-handle:focus-visible,
+.project-link:focus-visible,
+.project-meta-link:focus-visible,
+.contract-address-link:focus-visible,
+.copy-contract-address:focus-visible,
+.source-account-link:focus-visible,
+.product-nav a:focus-visible {
+  outline: 3px solid #82bce1;
+  outline-offset: 3px;
+}
+
+@keyframes radar-shimmer {
+  to { background-position: 220% 0, 0 0; }
+}
+
+@media (max-width: 900px) {
+  .radar-intro { grid-template-columns: 1fr; align-items: start; }
+  .radar-card { grid-template-columns: 112px minmax(0, 1fr); }
+  .project-command {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+    align-items: center;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--radar-line);
+    border-left: 0;
+  }
+  .project-actions { grid-column: 2; }
+}
+
+@media (max-width: 640px) {
+  .radar-topbar { position: relative; align-items: flex-start; }
+  .radar-identity { align-items: flex-start; min-width: 0; }
+  .radar-sigil { display: none; }
+  .radar-runtime { margin-left: 0; }
+  .radar-connection { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .radar-main { width: min(100% - 24px, 1160px); padding-top: 16px; }
+  .radar-intro { gap: 22px; padding: 22px 18px; }
+  .radar-source-health { grid-template-columns: 1fr; }
+  .radar-source-health div { border-right: 0; border-bottom: 1px solid rgb(255 255 255 / 12%); }
+  .radar-source-health div:last-child { border-bottom: 0; }
+  .radar-queue { margin-top: 14px; padding: 16px 12px; }
+  .queue-heading { align-items: stretch; flex-direction: column; }
+  .radar-tabs { width: 100%; overflow-x: auto; }
+  .radar-tab { flex: 1 0 auto; }
+  .radar-card { display: block; padding: 14px; }
+  .evidence-rail {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: none;
+    padding: 0 0 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--radar-line);
+  }
+  .evidence-step { min-width: 0; padding: 7px 6px; }
+  .evidence-step span { font-size: .54rem; }
+  .evidence-step strong { overflow: hidden; font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
+  .project-main { margin-top: 14px; }
+  .project-heading { display: block; }
+  .launch-time { max-width: none; margin-top: 10px; text-align: left; }
+  .project-command {
+    display: block;
+    margin-top: 15px;
+    padding-top: 14px;
+  }
+  .signal-tags { gap: 5px; }
+  .signal-tag { width: auto; }
+  .project-actions { margin-top: 10px; }
+  .prepare-project { width: 100%; }
+  .project-link { min-height: 40px; }
+  .contract-addresses-heading { align-items: flex-start; }
+  .contract-warning { width: 100%; margin-left: 0; }
+  .copy-contract-address { min-height: 40px; }
+  .source-evidence-heading,
+  .source-evidence-footer,
+  .third-party-source {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .radar-footer { display: block; }
+  .radar-footer p { margin-top: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

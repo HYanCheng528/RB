@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#142535">
+    <title>Robinhood 发币雷达</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/launch-radar.css">
+  </head>
+  <body class="launch-radar-page">
+    <a class="radar-skip-link" href="#radar-main">跳到项目情报</a>
+
+    <header class="topbar radar-topbar">
+      <div class="identity radar-identity">
+        <div class="radar-sigil" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <p class="eyebrow">PROJECT OFFICIAL / INDUSTRY FIGURES / THIRD-PARTY</p>
+          <h1>发币雷达</h1>
+          <nav class="product-nav" aria-label="产品导航">
+            <a href="/">发币控制台</a>
+            <a class="active" href="/radar" aria-current="page">发币雷达</a>
+            <a href="/sniper.html">极速狙击</a>
+            <a href="/mint">NFT Mint</a>
+          </nav>
+        </div>
+      </div>
+      <div class="radar-runtime">
+        <span id="radar-connection" class="radar-connection" role="status" aria-live="polite">
+          <i aria-hidden="true"></i>正在连接监控
+        </span>
+        <button id="radar-refresh" class="radar-refresh" type="button" aria-label="立即刷新发币雷达" title="立即刷新">↻</button>
+      </div>
+    </header>
+
+    <main id="radar-main" class="radar-main">
+      <section class="radar-intro" aria-labelledby="radar-title">
+        <div>
+          <p class="radar-kicker">LAUNCH INTELLIGENCE INBOX</p>
+          <h2 id="radar-title">先核来源，再决定是否准备</h2>
+          <p>这里只收项目方或发射平台明确预告的未来发币，以及行业重点人物发出的 CA。Bankr 发币口令、Bankrbot 部署回执和 DEX 已上线播报会被排除；所有线索仍由你人工决定是否狙击，不代表币价或收益判断。</p>
+        </div>
+        <dl class="radar-source-health" aria-label="监控来源状态">
+          <div>
+            <dt>官方 X</dt>
+            <dd id="source-official">连接中</dd>
+          </div>
+          <div>
+            <dt>第三方</dt>
+            <dd id="source-third-party">连接中</dd>
+          </div>
+          <div>
+            <dt>最近更新</dt>
+            <dd id="source-updated">--</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="radar-queue" aria-labelledby="queue-title">
+        <div class="queue-heading">
+          <div>
+            <p class="radar-kicker">REVIEW QUEUE</p>
+            <h2 id="queue-title">待人工判断</h2>
+          </div>
+          <div class="radar-tabs" role="tablist" aria-label="项目状态">
+            <button class="radar-tab active" data-state="review" role="tab" aria-selected="true" type="button">
+              待判断 <span id="count-review">0</span>
+            </button>
+            <button class="radar-tab" data-state="prepared" role="tab" aria-selected="false" type="button">
+              已准备 <span id="count-prepared">0</span>
+            </button>
+            <button class="radar-tab" data-state="" role="tab" aria-selected="false" type="button">
+              全部 <span id="count-all">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="radar-projects" class="radar-projects" aria-label="发币信号列表" aria-busy="true">
+          <article class="radar-card radar-card-skeleton" aria-hidden="true"></article>
+          <article class="radar-card radar-card-skeleton" aria-hidden="true"></article>
+          <article class="radar-card radar-card-skeleton" aria-hidden="true"></article>
+        </div>
+        <div id="radar-empty" class="radar-empty" hidden>
+          <strong>暂未发现新的发币信号</strong>
+          <p>监控仍在运行。新证据出现后会自动排进这里。</p>
+        </div>
+      </section>
+
+      <footer class="radar-footer">
+        <span>发现 → 判断 → 准备 → 极速狙击</span>
+        <p>加入准备只保存情报和提高监控频率，不会发起交易。</p>
+      </footer>
+    </main>
+
+    <div id="radar-toast" class="radar-toast" role="status" aria-live="polite" hidden></div>
+    <script src="/launch-radar.js"></script>
+  </body>
+</html>

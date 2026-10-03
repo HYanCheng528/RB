@@ -3,7 +3,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import webbrowser
+from dataclasses import replace
 from pathlib import Path
 
 from hotspot_radar.config import load_hotspot_settings
@@ -11,6 +13,7 @@ from hotspot_radar.server import create_server
 from hotspot_radar.service import HotspotService
 
 
+DEMO_FIXTURE = "data/hotspot_demo.json"
 LOCAL_ENV_FILE = ".secrets/hotspot.env"
 
 
@@ -38,6 +41,8 @@ def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Robinhood Flap X launch monitor")
     root.add_argument("--config", default="hotspot_config.json")
     root.add_argument("--env-file", default=LOCAL_ENV_FILE)
+    root.add_argument("--fixture", help="TikHub-compatible JSON fixture")
+    root.add_argument("--demo", action="store_true", help="use rebased demo events")
     sub = root.add_subparsers(dest="command")
 
     once = sub.add_parser("once", help="collect one cycle and exit")
@@ -54,7 +59,21 @@ def main() -> int:
     args = parser().parse_args()
     load_env_file(args.env_file)
     settings = load_hotspot_settings(args.config)
-    service = HotspotService(settings)
+    fixture = DEMO_FIXTURE if args.demo else args.fixture
+    if args.demo:
+        demo_database = Path("data/hotspot_material_demo.db")
+        for candidate in (
+            demo_database,
+            Path(f"{demo_database}-wal"),
+            Path(f"{demo_database}-shm"),
+        ):
+            candidate.unlink(missing_ok=True)
+        settings = replace(settings, database_path=str(demo_database))
+    service = HotspotService(
+        settings,
+        fixture_path=fixture,
+        fixture_rebase=bool(args.demo),
+    )
 
     if args.command == "once":
         result = service.run_once()
